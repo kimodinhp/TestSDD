@@ -39,6 +39,7 @@ TestSDD/
 - R2：Maven 3.6.1 虽满足 2.7.18 官方要求（≥3.5），仍属老旧版本 → 任务 1.1/1.4 门禁照常执行，失败即停（不存在版本降级分支，只有修复或求助）。
 - R3：前端依赖版本漂移 → `package-lock.json` 提交锁定；升级走独立 change。
 - R4：端口冲突（8080/5173 被占用）→ 端口均可配置，README 记录修改入口。
+- **R5（环境陷阱，已实证）：本机全局 `settings.xml` 含 `jdk-21` profile 且 `activeByDefault=true`**，会向所有构建注入 `maven.compiler.target/source=21`，导致 javac 17 报"无效的目标发行版：21"（实测于任务 1.2 RED 阶段）。对策：`backend/pom.xml` 对 `maven-compiler-plugin` 显式配置 `<source>17</source><target>17</target>`（项目级自包含，**不修改全局 settings.xml**）。
 
 ## Dependencies
 

@@ -6,14 +6,14 @@
 
 ## 0. 基线提交
 
-- [ ] 0.1 提交 Harness 基线（仓库当前无任何提交）— Files: 现有全部文件；Verify: `git add -A; git commit -m "chore: init AI coding harness"` 后 `git log --oneline` 显示 1 条提交
+- [x] 0.1 提交 Harness 基线（仓库当前无任何提交）— Files: 现有全部文件；Verify: `git add -A; git commit -m "chore: init AI coding harness"` 后 `git log --oneline` 显示 1 条提交
 
 ## 1. 后端骨架（含 Maven 3.6.1 兼容性门禁）
 
-- [ ] 1.1 创建 `backend/pom.xml`（parent `spring-boot-starter-parent:2.7.18`，`java.version=17`，依赖：`spring-boot-starter-web` + `spring-boot-starter-test` test scope）— Files: `backend/pom.xml`；Verify: `mvn -f backend/pom.xml -q -B validate` 输出 BUILD SUCCESS
-- [ ] 1.2 RED：`backend/src/test/java/com/testsdd/HealthControllerTest.java`（`@SpringBootTest + @AutoConfigureMockMvc`，GET `/api/health` 期望 200 且 JSON `status=UP`）+ `backend/src/main/java/com/testsdd/Application.java`（最小启动类）— Files: 上述 2 个文件；Verify: `mvn -f backend/pom.xml test` 预期编译失败（HealthController 不存在）
-- [ ] 1.3 GREEN：实现 `HealthController`（返回 `{status:"UP", app, version}`）+ `application.yml`（端口 8080）— Files: `backend/src/main/java/com/testsdd/HealthController.java`、`backend/src/main/resources/application.yml`；Verify: `mvn -f backend/pom.xml test` 通过
-- [ ] 1.4 冒烟：`mvn -f backend/pom.xml spring-boot:run` 启动后 `curl http://localhost:8080/api/health` — Verify: 返回 200 + JSON，记录输出后停止进程；失败即停，修复后重跑（不存在版本降级分支）
+- [x] 1.1 创建 `backend/pom.xml`（parent `spring-boot-starter-parent:2.7.18`，`java.version=17`，依赖：`spring-boot-starter-web` + `spring-boot-starter-test` test scope；另含 `maven-compiler-plugin` 显式 `source/target=17`，规避本机 settings.xml jdk-21 profile 注入 target 21，见 design.md R5）— Files: `backend/pom.xml`；Verify: `mvn -f backend/pom.xml -q -B validate` 输出 BUILD SUCCESS
+- [x] 1.2 RED：`backend/src/test/java/com/testsdd/HealthControllerTest.java`（`@SpringBootTest + @AutoConfigureMockMvc`，GET `/api/health` 期望 200 且 JSON `status=UP`）+ `backend/src/main/java/com/testsdd/Application.java`（最小启动类）— Files: 上述 2 个文件；Verify: `mvn -f backend/pom.xml test` 失败：Tests run: 1, Failures: 1, Status expected:<200> but was:<404>（实测为 404 测试失败，非编译失败）
+- [x] 1.3 GREEN：实现 `HealthController`（返回 `{status:"UP", app, version}`）+ `application.yml`（端口 8080）— Files: `backend/src/main/java/com/testsdd/HealthController.java`、`backend/src/main/resources/application.yml`；Verify: `mvn -f backend/pom.xml test` 通过（Tests run: 1, Failures: 0, BUILD SUCCESS）
+- [x] 1.4 冒烟：`mvn -f backend/pom.xml spring-boot:run` 启动后 `curl http://localhost:8080/api/health` — Verify: HTTP 200，响应 `{"app":"test-sdd-backend","status":"UP","version":"0.1.0"}`，进程已清理（端口释放）
 - [ ] 1.5 提交 — Commit: `feat(backend): add spring boot skeleton with health endpoint`
 
 ## 2. 前端骨架
