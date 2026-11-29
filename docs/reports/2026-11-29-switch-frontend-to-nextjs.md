@@ -2,7 +2,7 @@
 
 - 日期: 2026-11-29
 - 类型: change
-- 关联: openspec/changes/switch-frontend-to-nextjs/（在途；`/review` 已通过，待 `/verify` → `/archive`）
+- 关联: openspec/changes/archive/2026-11-29-switch-frontend-to-nextjs/（已归档）
 
 ## 结果（Outcome）
 
@@ -87,3 +87,8 @@
 - 偏差记录：已在 `tasks.md`（执行期偏离）与本报告「偏差与后续」中记录，无口头欠账
 - 仓库状态：两仓库 `git status --short` 均空，主仓库已推送至 `9054592`
 
+## 归档（/archive，2026-11-29）
+
+- 规格同步：`openspec/changes/.../specs/platform/spec.md` 的 2 条 ADDED（前端框架唯一性、前端测试脚本契约）已追加，1 条 MODIFIED（前后端分离的开发期布局，含新增 Scenario「生产构建可容器化」）已替换入 `openspec/specs/platform/spec.md`；REMOVED 为空，无删除
+- 目录迁移：`openspec/changes/switch-frontend-to-nextjs/` → `openspec/changes/archive/2026-11-29-switch-frontend-to-nextjs/`
+- 在途变更：清零（`openspec/changes/` 下仅剩 `archive/` 与 `README.md`）
