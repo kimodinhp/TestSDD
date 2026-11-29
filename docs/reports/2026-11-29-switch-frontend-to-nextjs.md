@@ -64,3 +64,26 @@
   - `add-container-deploy`：多阶段 Dockerfile 使用 `.next/standalone`，以及 Vercel 项目配置（二选一或并行）；并处理 `npm start` 与 standalone 的告警（改用 `node .next/standalone/server.js`）
   - `improve-frontend-verify-gate`（沿用上次评审建议）：`verify.ps1` 前端分支追加 `run build`，消除"测试绿但构建红"的假绿窗口
   - Todo 模块实施（按已生效的 Todo 规格）
+
+## 验收（/verify，2026-11-29）
+
+**Verdict: PASS**
+
+- Tasks：21/21 已勾选，0 未勾选（含 `/review` 修复的 4.x 四项）
+- Scenarios：8/8 有可执行证据（下表）
+
+| Scenario | 证据（本次实跑） |
+|---|---|
+| 无 Vue 残留 | `git -C frontend ls-files '*.vue'` 空；`package.json` 无 `vue` 依赖 |
+| 无 Pages Router 残留 | `Test-Path frontend/pages` = False；`git grep -E "getServerSideProps\|getStaticProps\|next/router"` 空 |
+| Next 主版本固定 | `dependencies.next` = `15.5.29`（无范围符号） |
+| 一次性执行 | `npm --prefix frontend test -- --run` → `1 file / 3 tests`，退出 0 |
+| 失败传播退出码 | 临时失败用例 → `Tests 1 failed` + `EXITCODE:1`（探针已删） |
+| 后端健康检查 | `HealthControllerTest#healthEndpointReturnsUp`（MockMvc 断言 `status().isOk()` + `$.status = UP`）在 JDK 17.0.15 下通过 |
+| 前端通过代理访问后端 | 8080 + 5173 同时运行：`GET localhost:5173/api/health` = `200`，body `{"status":"UP",...}`；`GET /` 含 `TestSDD`；结束后 5173/8080 均 `000` |
+| 生产构建可容器化 | `run build` → `Compiled successfully`；`Test-Path frontend/.next/standalone` = True；`BUILD_ID` = True |
+
+- `scripts/verify.ps1`：`PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0
+- 偏差记录：已在 `tasks.md`（执行期偏离）与本报告「偏差与后续」中记录，无口头欠账
+- 仓库状态：两仓库 `git status --short` 均空，主仓库已推送至 `9054592`
+
