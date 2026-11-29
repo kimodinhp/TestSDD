@@ -21,13 +21,43 @@
 | 归档 | `/archive add-dark-mode` | 规格同步进 `openspec/specs/`，变更移入 archive |
 | 排查 Bug | `/debug 登录偶发 401` | 四阶段根因分析 + 回归测试 |
 
-3. 每个任务完成后运行验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1`
+3. 每个任务完成后运行验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1`（自动探测根级与 `backend/`、`frontend/` 子项目工具链）
+
+## 运行骨架应用
+
+技术栈：Spring Boot 2.7.18（Java 17，Maven 3.6.1）+ Vue 3 + Vite 6 + TypeScript 5。
+
+启动顺序（开发期前后端分离，各开一个终端）：
+
+```powershell
+# 1) 后端（端口 8080）
+mvn -f backend/pom.xml spring-boot:run
+
+# 2) 前端（端口 5173，/api 代理到 http://localhost:8080）
+npm --prefix frontend install        # 首次
+npm --prefix frontend run dev
+```
+
+验证：
+
+```powershell
+curl.exe http://localhost:8080/api/health   # 直连后端 → {"status":"UP",...}
+curl.exe http://localhost:5173/api/health   # 经 Vite 代理 → 同上
+mvn -f backend/pom.xml test                 # 后端测试
+npm --prefix frontend test -- --run         # 前端测试
+```
+
+> 本机注意：若 `npm` 命令命中被执行策略拦截（npm.ps1），请改用 `npm.cmd`；npm 缓存已由根目录与 `frontend/.npmrc` 指向项目内 `.npm-cache` 目录（规避全局缓存目录不可写，见 change design R6）。
 
 ## 目录结构
 
 ```
 TestSDD/
 ├── AGENTS.md                    # Harness 总纲（行为约束 / 门禁 / 路由）
+├── backend/                     # Spring Boot 2.7.18（Java 17 / Maven 3.6.1）
+│   └── src/                     #   main（Application / HealthController）+ test
+├── frontend/                    # Vue 3 + Vite 6 + TypeScript 5（Vitest）
+│   └── src/                     #   main.ts / App.vue / api/health.ts
 ├── openspec/
 │   ├── config.yaml              # 项目上下文与产物规则
 │   ├── specs/                   # 已生效规范（事实来源）

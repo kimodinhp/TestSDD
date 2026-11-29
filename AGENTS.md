@@ -46,6 +46,11 @@ changes/<id>/                  tasks.md 勾选      证据报告              ch
 ```
 TestSDD/
 ├── AGENTS.md                  # 本文件：总纲（Qoder 自动识别）
+├── backend/                   # Spring Boot 2.7.18（Java 17 / Maven 3.6.1，端口 8080）
+│   └── src/                   #   main（Application / HealthController）+ test（MockMvc）
+├── frontend/                  # Vue 3 + Vite 6 + TypeScript 5（Vitest + jsdom，端口 5173，/api 代理→8080）
+│   ├── src/                   #   main.ts / App.vue / api/health.ts
+│   └── vite.config.ts         #   代理与 vitest 配置
 ├── openspec/                  # 规范层（OpenSpec 2.0 兼容）
 │   ├── config.yaml            #   项目上下文与产物规则
 │   ├── specs/<domain>/        #   已生效规范（唯一事实来源）
@@ -78,7 +83,7 @@ TestSDD/
 ## 6. 验证入口
 
 ```powershell
-# 一键验证（自动探测 Node / Maven / Gradle / .NET / Python 工具链）
+# 一键验证（自动探测根级与 backend/ frontend/ 子项目：Node / Maven / Gradle / .NET / Python）
 powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
 
 # 若安装了 OpenSpec CLI（可选，Node >= 22.20）

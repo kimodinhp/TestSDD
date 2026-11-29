@@ -1,5 +1,6 @@
 # scripts/verify.ps1 - Harness verification feedback loop
-# Auto-detects the toolchain and runs tests. Override with env var VERIFY_CMD.
+# Auto-detects the toolchain (root or monorepo backend/ + frontend/) and runs tests.
+# Override with env var VERIFY_CMD.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
 # Exit: 0 = all checks passed (or no toolchain detected, with warning); 1 = failure
 
@@ -31,6 +32,12 @@ function Has-Command([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
+# Prefer npm.cmd on Windows: npm.ps1 may be blocked by ExecutionPolicy (see design.md R6).
+function Get-NpmCommand() {
+    if (Has-Command 'npm.cmd') { return 'npm.cmd' }
+    return 'npm'
+}
+
 # 0) Explicit override
 if ($env:VERIFY_CMD) {
     Write-Step "Custom VERIFY_CMD"
@@ -48,7 +55,7 @@ if ((Test-Path 'package.json') -and (Has-Command 'npm')) {
         if (-not (Test-Path 'node_modules')) {
             Write-Host "WARN: node_modules missing, run npm install first" -ForegroundColor Yellow
         } else {
-            Invoke-Check 'npm test' 'npm' @('test', '--silent')
+            Invoke-Check 'npm test' (Get-NpmCommand) @('test', '--silent')
         }
     } else {
         Write-Host "SKIP: package.json has no test script" -ForegroundColor Yellow
@@ -100,6 +107,31 @@ if ((Test-Path 'pyproject.toml') -or (Test-Path 'pytest.ini') -or (Test-Path 'te
         }
     } else {
         Write-Host "WARN: Python project found but python missing, skipped" -ForegroundColor Yellow
+    }
+}
+
+# 6) Monorepo: backend (Maven)
+if (Test-Path 'backend/pom.xml') {
+    if (Has-Command 'mvn') {
+        Invoke-Check 'mvn test (backend)' 'mvn' @('-f', 'backend/pom.xml', '-q', '-B', 'test')
+    } else {
+        Write-Host "WARN: backend/pom.xml found but mvn not on PATH, skipped" -ForegroundColor Yellow
+    }
+}
+
+# 7) Monorepo: frontend (Node)
+if (Test-Path 'frontend/package.json') {
+    $fePkg = Get-Content 'frontend/package.json' -Raw | ConvertFrom-Json
+    $feTest = $null
+    if ($fePkg.scripts) { $feTest = $fePkg.scripts.test }
+    if (-not $feTest -or $feTest -match 'no test specified') {
+        Write-Host "SKIP: frontend/package.json has no test script" -ForegroundColor Yellow
+    } elseif (-not (Has-Command 'npm')) {
+        Write-Host "WARN: frontend/package.json found but npm not on PATH, skipped" -ForegroundColor Yellow
+    } elseif (-not (Test-Path 'frontend/node_modules')) {
+        Write-Host "WARN: frontend/node_modules missing, run: npm --prefix frontend install" -ForegroundColor Yellow
+    } else {
+        Invoke-Check 'npm test (frontend)' (Get-NpmCommand) @('--prefix', 'frontend', 'test', '--', '--run')
     }
 }
 

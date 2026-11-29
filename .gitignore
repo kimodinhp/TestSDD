@@ -5,12 +5,16 @@ Thumbs.db
 
 # Node.js
 node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
 npm-debug.log*
 
 # Java
 target/
 build/
 *.class
+backend/target/
 
 # Python
 __pycache__/

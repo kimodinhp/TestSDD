@@ -22,13 +22,13 @@
 - [x] 2.2 RED：`frontend/src/api/health.test.ts`（mock fetch，断言 `fetchHealth()` 返回 `{status:"UP"}`；非法响应抛错）— Files: 测试文件；Verify: `npm --prefix frontend test -- --run` 失败：Failed to resolve import "./health"（Test Files 1 failed，exit 1）
 - [x] 2.3 GREEN：实现 `src/api/health.ts`（fetch + 类型 + 响应校验）与 `App.vue` 展示后端状态 — Files: `frontend/src/api/health.ts`、`frontend/src/App.vue`；Verify: `npm --prefix frontend test -- --run` 通过（Test Files 1 passed, Tests 3 passed）+ `npm --prefix frontend run build` 通过（vite 6.4.6, built in 672ms）
 - [x] 2.4 联调冒烟：后端运行中执行 `npm --prefix frontend run dev`，请求 `http://localhost:5173/api/health` — Verify: 经代理返回 200；实测输出 `BACKEND READY: 8080 / FRONTEND READY: 5173 / PROXY HTTP 200 / {"version":"0.1.0","app":"test-sdd-backend","status":"UP"} / CLEANUP OK: ports 5173/8080 free`
-- [ ] 2.5 提交 — Commit: `feat(frontend): add vue3 skeleton with backend health check`
+- [x] 2.5 提交 — Commit: `feat(frontend): add vue3 skeleton with backend health check`（实际提交 cbaca73，13 个文件）
 
 ## 3. Harness 适配与文档
 
-- [ ] 3.1 扩展 `scripts/verify.ps1`：新增探测 `backend/pom.xml`（`mvn -f backend/pom.xml -q -B test`）与 `frontend/package.json`（有 node_modules 时 `npm --prefix frontend test -- --run`，否则 WARN 提示安装）；保留根级探测兼容 — Files: `scripts/verify.ps1`；Verify: 两端就绪时运行输出两组 PASS、退出码 0；人为改坏一个测试时输出 FAILED、退出码非 0（记录两种状态输出）
-- [ ] 3.2 更新 `.gitignore`：`backend/target/`、`frontend/node_modules/`、`frontend/dist/` — Files: `.gitignore`；Verify: `git status` 不出现上述产物
-- [ ] 3.3 更新文档：`README.md` 快速开始（启动顺序、端口、代理说明）、`AGENTS.md` 目录地图（backend/frontend）— Files: 2 个 md；Verify: 文档中的命令与 1.4/2.4 实际记录一致
+- [x] 3.1 扩展 `scripts/verify.ps1`：新增探测 `backend/pom.xml`（`mvn -f backend/pom.xml -q -B test`）与 `frontend/package.json`（有 node_modules 时 `npm --prefix frontend test -- --run`，否则 WARN 提示安装）；保留根级探测兼容（另增 Get-NpmCommand 优先解析 npm.cmd，规避本机 npm.ps1 被执行策略拦截）— Files: `scripts/verify.ps1`；Verify: 正常态输出 `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0；注入失败探针后输出 `FAILED: npm test (frontend) (exit 1)` + `RESULT: FAIL`，exit 1（探针已删除）
+- [x] 3.2 更新 `.gitignore`：`backend/target/`、`frontend/node_modules/`、`frontend/dist/`（另含 `frontend/.npm-cache/`，见 design R6）— Files: `.gitignore`；Verify: `git status --untracked-files=all` 仅剩 `.gitignore`/`tasks.md`/`verify.ps1` 三项修改，无构建/缓存产物
+- [x] 3.3 更新文档：`README.md` 快速开始（新增“运行骨架应用”：启动顺序、端口、代理与测试命令、npm.ps1/.npm-cache 注意事项）、`AGENTS.md` 目录地图（backend/frontend + 验证入口说明）— Files: 2 个 md；Verify: 文档命令与 1.4/2.4 实测一致（8080 直连、5173 代理、mvn/npm 测试命令）
 - [ ] 3.4 提交 — Commit: `chore(harness): adapt verify script and docs to monorepo`
 
 ## 4. 验收
