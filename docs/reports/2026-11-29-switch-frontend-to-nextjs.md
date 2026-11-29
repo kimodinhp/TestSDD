@@ -1,0 +1,52 @@
+# switch-frontend-to-nextjs
+
+- 日期: 2026-11-29
+- 类型: change
+- 关联: openspec/changes/switch-frontend-to-nextjs/（在途，待 /review → /verify → /archive）
+
+## 结果（Outcome）
+
+前端由 **Vue 3 + Vite** 切换为 **Next.js 15.5.29 App Router（React 19.3.1）+ TypeScript**，后端 **Spring Boot 2.7.18 零改动**。
+
+- 端口与代理语义不变：前端 5173（`next dev -p 5173`），`/api/*` 由 `next.config.mjs` 的 `rewrites()` 转发到 `localhost:8080`，后端仍无 CORS 配置
+- 取数逻辑等价迁移：`src/api/health.ts` → `src/lib/health.ts`（git 识别为 100% rename），3 个用例语义不变
+- 页面结构转为 RSC 边界显式化：`app/page.tsx`（Server Component 外壳）+ `app/health-status.tsx`（`'use client'` + `useEffect`）
+- Vue 遗留全部清除（`index.html` / `vite.config.ts` / `src/main.ts` / `src/App.vue` / `src/api/**` / 4 个 Vue 依赖）
+- `next.config.mjs` 打开 `output: 'standalone'`，为 Docker 部署留口
+- 新增 `.qoder/rules/30-nextjs-frontend-conventions.md`，把「禁 `pages/`、禁 Pages Router API、禁 Vue」变成门禁
+- `AGENTS.md` / `README.md` / 根与子仓库 `.gitignore` 已同步
+
+选型结论（详见 change 的 `design.md`）：**Next.js 8.50 + Spring Boot 7.08 = 15.58**，高于 Next.js 全栈 15.20、Nuxt 组合 13.56 / 13.18。
+
+## 证据（Evidence）
+
+- 基线: `scripts/verify.ps1` → `RESULT: PASS`（2 组）；子仓库回滚锚点 `cc7054c`，工作树干净
+- RED（1.3）: `npm --prefix frontend test -- --run` → `Failed to resolve import "./health"`，`Test Files 1 failed | 1 passed`，exit 1
+- GREEN（1.4）: 同命令 → `Test Files 2 passed (2) / Tests 6 passed (6)`（旧 Vue 测试共存期）；删除遗留后 → `1 passed / 3 passed`
+- 构建（1.6）: `npm --prefix frontend run build` → `Compiled successfully`，Route `/` 598 B / First Load JS 103 kB，且 `frontend/.next/standalone` 存在
+- 类型门禁（反向证据）: 删除 Vue 文件前 `next build` 报 `./src/main.ts Cannot find module 'vue'` —— 证明类型检查确实覆盖全项目，非假绿
+- 冒烟（3.1）: 8080 + 5173 同时运行 → `GET http://localhost:5173/api/health` = `200`，body `{"version":"0.1.0","app":"test-sdd-backend","status":"UP"}`；`GET /` 含 `TestSDD`；结束后 5173/8080 均返回 `000`（端口已释放，无残留进程）
+- 一键验证（3.2）: `scripts/verify.ps1` → `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0
+- 提交: `frontend` 子仓库 `80522d7`（`cc7054c..80522d7` 已推送）；主仓库 `4c130ce`（gitlink）+ `1684b36`（harness）
+
+## 关键决策（Decisions）
+
+- **前端选 Next.js 而非 Nuxt**：30% 权重的 AI 生成质量上，Next 的风险是"Pages Router 混写"（可治理，规则层锁死即消除）；Nuxt 的风险是 Vue 2/3 + Nuxt 2/3 四套写法互相污染（不可治理，团队无 Vue 语感无法自查）
+- **后端保持 Spring Boot**：与 Next.js 全栈只差 0.38 分（噪声区间），但后端约定强度 7.5 vs 3.5，且既有 spec / MockMvc / verify.ps1 零返工；自建 MySQL 8 无法跑 Vercel serverless，Next 全栈的部署卖点失效
+- **端口沿用 5173**：框架替换已经够大，端口再变会让 README、platform spec、冒烟脚本三处同时漂移
+- **保留 Vitest，不换 Jest**：`verify.ps1` 依赖 `npm test -- --run` 约定；换运行器属另一件事
+- **`next` 固定 15.5.29、不用 `^`**：压住 App Router API 漂移，并写入 spec 成为可校验要求
+- **RSC 边界显式化**：给后续 AI 生成定模板；在 Server Component 里用相对 URL 取数会构建期报错，边界被破坏即暴露
+
+## 偏差与后续（Deviations & Follow-ups）
+
+- 偏差（均已先更新 `tasks.md` 再继续）：
+  1. **1.5/1.6 顺序调整**：`next build` 的类型检查会扫到尚未删除的 `src/main.ts`（`import { createApp } from 'vue'`），而 Vue 依赖已在 1.2 移除 → 将构建门禁后移到删除之后（记录于 tasks.md「执行期偏离」）
+  2. **`frontend/.gitignore` 增补**：`.next/`、`next-env.d.ts`、`*.tsbuildinfo` —— 子仓库自带 .gitignore 才是忽略 `.next/` 的正确位置，根级忽略行只作兜底
+  3. **新增 `app/globals.css`**：承接原 `App.vue` 的全局样式，原计划只列了 3 个 app 文件
+  4. **主仓库拆为两个提交**：`4c130ce`（gitlink）与 `1684b36`（harness），避免"指针变更"淹没文档改动
+- 遗留：`frontend/dist/` 空目录仍在（文件已删，目录被 .gitignore 忽略，git 不跟踪）
+- 后续（各自新开 change）：
+  - `add-container-deploy`：多阶段 Dockerfile 使用 `.next/standalone`，以及 Vercel 项目配置（二选一或并行）
+  - `improve-frontend-verify-gate`（沿用上次评审建议）：`verify.ps1` 前端分支追加 `run build`，消除"测试绿但构建红"的假绿窗口
+  - Todo 模块实施（按已生效的 Todo 规格）
