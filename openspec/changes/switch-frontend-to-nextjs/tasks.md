@@ -35,3 +35,13 @@
 - [x] 3.1 联调冒烟：启动后端 `mvn -f backend/pom.xml spring-boot:run`（8080）与前端 `npm --prefix frontend run dev`（5173）— Verify: `curl.exe -s -o NUL -w "%{http_code}" http://localhost:5173/api/health` 输出 `200`；`curl.exe -s http://localhost:5173/api/health` 含 `"status":"UP"`；`curl.exe -s http://localhost:5173/` 的 HTML 含 `TestSDD`；结束后两个端口均释放（`Get-NetTCPConnection -LocalPort 5173,8080` 无监听）
 - [x] 3.2 一键验证（G3 门禁）：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` — Verify: 输出 `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0
 - [x] 3.3 变更报告：`docs/reports/2026-11-29-switch-frontend-to-nextjs.md`，含「结果 / 证据（1.3 RED、1.4 GREEN、1.5 build、3.1 冒烟、3.2 verify）/ 后续（Dockerfile 与 Vercel 部署配置、Todo 模块实施）」三段 — Files: 报告文件；Verify: 文件存在且三个一级小节齐全；`git status --short` 在两仓库均干净
+
+## 4. /review 修复（评审后追加，2026-11-29）
+
+> 独立评审（CodeReview 子代理）结论：0 Critical / 0 High。下列为 Medium/Low 的处理。
+
+- [x] 4.1 M1（Medium）`vitest.config.ts` 的 include 只扫 `src/`，`app/` 下的测试会被静默跳过（假绿）— 实证：放入 `app/__include-probe.test.ts` 后命令仍只跑 `1 file / 3 tests` 且退出 0；修复后同命令收集到 `2 files / 4 tests`，删除探针后回到 `1 file / 3 tests` — Files: `frontend/vitest.config.ts`；Verify: `npm --prefix frontend test -- --run`
+- [x] 4.2 M1 附带：补 `@` → `./src` 别名（否则 `app/` 测试 import `@/lib/health` 会解析失败），并删掉无消费者的 `globals: true`（全部测试显式 `import` 自 vitest）— Files: 同上
+- [x] 4.3 L2（Low）规则自相矛盾：`禁止在 next.config.mjs 之外新增构建配置` 与 `vitest.config.ts` 冲突，改为“禁止新增打包/转译配置（不引入 Vite、不自定义 webpack/babel）；测试运行器配置 `vitest.config.ts` 属例外” — Files: `.qoder/rules/30-nextjs-frontend-conventions.md`
+- [x] 4.4 L1（Low）`next start` + `output: 'standalone'` 的告警属预期行为，已在 `next.config.mjs` 注释说明；改用 `node .next/standalone/server.js` 留给 `add-container-deploy`
+- [x] 4.5 L3（Low）`next dev`（3.1 冒烟）会覆盖 build 产物，导致 `.next/standalone` 不可复核 → 评审后重跑 `npm --prefix frontend run build`，`Test-Path frontend/.next/standalone` = True

@@ -2,7 +2,7 @@
 
 - 日期: 2026-11-29
 - 类型: change
-- 关联: openspec/changes/switch-frontend-to-nextjs/（在途，待 /review → /verify → /archive）
+- 关联: openspec/changes/switch-frontend-to-nextjs/（在途；`/review` 已通过，待 `/verify` → `/archive`）
 
 ## 结果（Outcome）
 
@@ -27,7 +27,8 @@
 - 类型门禁（反向证据）: 删除 Vue 文件前 `next build` 报 `./src/main.ts Cannot find module 'vue'` —— 证明类型检查确实覆盖全项目，非假绿
 - 冒烟（3.1）: 8080 + 5173 同时运行 → `GET http://localhost:5173/api/health` = `200`，body `{"version":"0.1.0","app":"test-sdd-backend","status":"UP"}`；`GET /` 含 `TestSDD`；结束后 5173/8080 均返回 `000`（端口已释放，无残留进程）
 - 一键验证（3.2）: `scripts/verify.ps1` → `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0
-- 提交: `frontend` 子仓库 `80522d7`（`cc7054c..80522d7` 已推送）；主仓库 `4c130ce`（gitlink）+ `1684b36`（harness）
+- 提交: `frontend` 子仓库 `80522d7`（切换）+ `59ddb93`（评审修复，已推送）；主仓库 `4c130ce`（gitlink）+ `1684b36`（harness）
+- 评审后复验: `npm --prefix frontend test -- --run` → `1 file / 3 tests` 通过；`npm --prefix frontend run build` → `Compiled successfully`，`Test-Path frontend/.next/standalone` = `True`（重新生成，此前被 3.1 的 `next dev` 覆盖）
 
 ## 关键决策（Decisions）
 
@@ -38,6 +39,19 @@
 - **`next` 固定 15.5.29、不用 `^`**：压住 App Router API 漂移，并写入 spec 成为可校验要求
 - **RSC 边界显式化**：给后续 AI 生成定模板；在 Server Component 里用相对 URL 取数会构建期报错，边界被破坏即暴露
 
+## 评审（/review，2026-11-29）
+
+独立 CodeReview 子代理评审 `frontend cc7054c..80522d7` + 主仓库 `97214c9..9cd326d`，结论 **0 Critical / 0 High**。
+
+- **M1（Medium，已修）** `vitest.config.ts` 的 `include` 只扫 `src/**`，而旧 `vite.config.ts` 未声明 include（默认覆盖全仓）→ 放在 `app/` 下的组件测试会被**静默跳过**，命令仍是绿、退出 0。
+  - 实证（RED）：放入 `app/__include-probe.test.ts` 后 `npm test -- --run` 仍只跑 `1 file / 3 tests`；
+  - 修复后（GREEN）：同一命令 `2 files / 4 tests`；删除探针后 `1 file / 3 tests`；
+  - 附带补 `@` → `./src` 别名（否则 app 侧测试 `import '@/lib/health'` 解析失败），并删掉无消费者的 `globals: true`。
+- **L1（Low，已注释说明）** `output: 'standalone'` 下 `next start` 会告警 `does not work with "output: standalone"`（功能不阻断）。已在 `next.config.mjs` 注明属预期行为，生产容器应 `node .next/standalone/server.js`；`start` 脚本改造归入 `add-container-deploy`。
+- **L2（Low，已修）** 门禁规则自相矛盾：原写“禁止在 `next.config.mjs` 之外新增构建配置”，却与必需的 `vitest.config.ts` 冲突 → 改为“禁止新增打包/转译配置（不引入 Vite、不自定义 webpack/babel）；测试运行器配置 `vitest.config.ts` 属例外”。
+- **L3（Low，已复核）** 3.1 的 `next dev` 覆盖了 1.6 的 build 产物（`.next` 无 `BUILD_ID`/`standalone`），导致“可容器化” Scenario 的本地证据不可复核 → 已重跑 `run build` 并断言 `.next/standalone` 存在。根因（`verify.ps1` 不跑 build）仍由 `improve-frontend-verify-gate` 根治。
+- 规格符合性核对全部 PASS：无 Vue/Pages Router 残留、`next` 精确 `15.5.29`、`npm test -- --run` 契约可用、rewrites 仅匹配 `/api/:path*` 不误伤 `/_next/*`、`'use client'` 边界与 `cancelled` 清理正确、无凭据泄露、lock 文件无意外依赖、gitlink 可复现。
+
 ## 偏差与后续（Deviations & Follow-ups）
 
 - 偏差（均已先更新 `tasks.md` 再继续）：
@@ -47,6 +61,6 @@
   4. **主仓库拆为两个提交**：`4c130ce`（gitlink）与 `1684b36`（harness），避免"指针变更"淹没文档改动
 - 遗留：`frontend/dist/` 空目录仍在（文件已删，目录被 .gitignore 忽略，git 不跟踪）
 - 后续（各自新开 change）：
-  - `add-container-deploy`：多阶段 Dockerfile 使用 `.next/standalone`，以及 Vercel 项目配置（二选一或并行）
+  - `add-container-deploy`：多阶段 Dockerfile 使用 `.next/standalone`，以及 Vercel 项目配置（二选一或并行）；并处理 `npm start` 与 standalone 的告警（改用 `node .next/standalone/server.js`）
   - `improve-frontend-verify-gate`（沿用上次评审建议）：`verify.ps1` 前端分支追加 `run build`，消除"测试绿但构建红"的假绿窗口
   - Todo 模块实施（按已生效的 Todo 规格）

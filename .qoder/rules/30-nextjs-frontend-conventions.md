@@ -22,7 +22,7 @@ trigger: model_decision
 
 - 禁止 `pages/` 目录、`getServerSideProps`、`getStaticProps`、`next/router`（Pages Router 专用 API）
 - 禁止引入 `vue`、`@vitejs/plugin-vue`、`vue-tsc`、`@vue/test-utils`，禁止出现 `.vue` 文件
-- 禁止在 `next.config.mjs` 之外新增构建配置（不引入 Vite、不自定义 webpack/babel）
+- 禁止新增打包/转译配置（不引入 Vite、不自定义 webpack/babel）；测试运行器配置 `vitest.config.ts` 属例外
 - 禁止把 `dependencies.next` 写成 `^` / `~` / `latest`
 - 禁止越界引入状态管理、UI 库、组件测试库；确有需要时先走 `/propose`
 
