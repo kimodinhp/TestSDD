@@ -28,7 +28,7 @@
 
 ## 运行骨架应用
 
-技术栈：Spring Boot 2.7.18（Java 17，Maven 3.6.1）+ Vue 3 + Vite 6 + TypeScript 5。
+技术栈：Spring Boot 2.7.18（Java 17，Maven 3.6.1）+ Next.js 15 App Router + React 19 + TypeScript 5。
 
 启动顺序（开发期前后端分离，各开一个终端）：
 
@@ -36,7 +36,7 @@
 # 1) 后端（端口 8080）
 mvn -f backend/pom.xml spring-boot:run
 
-# 2) 前端（端口 5173，/api 代理到 http://localhost:8080）
+# 2) 前端（端口 5173，/api 经 Next rewrites 转发到 http://localhost:8080）
 npm --prefix frontend install        # 首次
 npm --prefix frontend run dev
 ```
@@ -45,9 +45,10 @@ npm --prefix frontend run dev
 
 ```powershell
 curl.exe http://localhost:8080/api/health   # 直连后端 → {"status":"UP",...}
-curl.exe http://localhost:5173/api/health   # 经 Vite 代理 → 同上
+curl.exe http://localhost:5173/api/health   # 经 Next rewrites 代理 → 同上
 mvn -f backend/pom.xml test                 # 后端测试
 npm --prefix frontend test -- --run         # 前端测试
+npm --prefix frontend run build             # 前端生产构建（生成 frontend/.next/）
 ```
 
 > 本机注意：若 `npm` 命令命中被执行策略拦截（npm.ps1），请改用 `npm.cmd`；npm 缓存已由根目录与 `frontend/.npmrc` 指向项目内 `.npm-cache` 目录（规避全局缓存目录不可写，见 change design R6）。
@@ -62,8 +63,9 @@ AIWorkSpace/（GitHub 仓库名：TestSDD）
 ├── .gitmodules                  # 子模块定义（frontend / backend → GitHub）
 ├── backend/                     # [git submodule] Spring Boot 2.7.18（Java 17 / Maven 3.6.1）
 │   └── src/                     #   main（Application / HealthController）+ test
-├── frontend/                    # [git submodule] Vue 3 + Vite 6 + TypeScript 5（Vitest）
-│   └── src/                     #   main.ts / App.vue / api/health.ts
+├── frontend/                    # [git submodule] Next.js 15 App Router + React 19（Vitest）
+│   ├── app/                     #   layout.tsx / page.tsx / health-status.tsx
+│   └── src/lib/                 #   health.ts + health.test.ts
 ├── openspec/
 │   ├── config.yaml              # 项目上下文与产物规则
 │   ├── specs/                   # 已生效规范（事实来源）

@@ -10,7 +10,7 @@ AIWorkSpace（GitHub 仓库名仍为 `TestSDD`）是一个按 **Harness + OpenSp
 | 仓库 | 形态 | 技术栈 / 职责 |
 |---|---|---|
 | 根仓库（AIWorkSpace） | 主仓库 | Harness、OpenSpec 规范、脚本与报告 |
-| `frontend/` | submodule → `github.com/kimodinhp/frontend` | Vue 3 + Vite 6 + TypeScript 5（Vitest） |
+| `frontend/` | submodule → `github.com/kimodinhp/frontend` | Next.js 15 App Router + React 19 + TypeScript 5（Vitest） |
 | `backend/` | submodule → `github.com/kimodinhp/backend` | Spring Boot 2.7.18（Java 17 / Maven 3.6.1） |
 
 - **Harness（外层控制）**：`.qoder/`（规则 / 技能 / 命令）+ `scripts/`（验证反馈）+ `docs/reports/`（持久化报告）。
@@ -55,9 +55,10 @@ AIWorkSpace/（GitHub 仓库名：TestSDD）
 ├── .gitmodules                # 子模块定义（frontend / backend → GitHub）
 ├── backend/                   # [git submodule] Spring Boot 2.7.18（Java 17 / Maven 3.6.1，端口 8080）
 │   └── src/                   #   main（Application / HealthController）+ test（MockMvc）
-├── frontend/                  # [git submodule] Vue 3 + Vite 6 + TypeScript 5（Vitest + jsdom，端口 5173，/api 代理→8080）
-│   ├── src/                   #   main.ts / App.vue / api/health.ts
-│   └── vite.config.ts         #   代理与 vitest 配置
+├── frontend/                  # [git submodule] Next.js 15 App Router + React 19（Vitest + jsdom，端口 5173，/api→8080）
+│   ├── app/                   #   layout.tsx / page.tsx / health-status.tsx（'use client'）
+│   ├── src/lib/               #   health.ts（取数）+ health.test.ts
+│   └── next.config.mjs        #   rewrites 代理 + output: 'standalone'
 ├── openspec/                  # 规范层（OpenSpec 2.0 兼容）
 │   ├── config.yaml            #   项目上下文与产物规则
 │   ├── specs/<domain>/        #   已生效规范（唯一事实来源）
