@@ -29,8 +29,8 @@
 - [x] 3.1 扩展 `scripts/verify.ps1`：新增探测 `backend/pom.xml`（`mvn -f backend/pom.xml -q -B test`）与 `frontend/package.json`（有 node_modules 时 `npm --prefix frontend test -- --run`，否则 WARN 提示安装）；保留根级探测兼容（另增 Get-NpmCommand 优先解析 npm.cmd，规避本机 npm.ps1 被执行策略拦截）— Files: `scripts/verify.ps1`；Verify: 正常态输出 `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0；注入失败探针后输出 `FAILED: npm test (frontend) (exit 1)` + `RESULT: FAIL`，exit 1（探针已删除）
 - [x] 3.2 更新 `.gitignore`：`backend/target/`、`frontend/node_modules/`、`frontend/dist/`（另含 `frontend/.npm-cache/`，见 design R6）— Files: `.gitignore`；Verify: `git status --untracked-files=all` 仅剩 `.gitignore`/`tasks.md`/`verify.ps1` 三项修改，无构建/缓存产物
 - [x] 3.3 更新文档：`README.md` 快速开始（新增“运行骨架应用”：启动顺序、端口、代理与测试命令、npm.ps1/.npm-cache 注意事项）、`AGENTS.md` 目录地图（backend/frontend + 验证入口说明）— Files: 2 个 md；Verify: 文档命令与 1.4/2.4 实测一致（8080 直连、5173 代理、mvn/npm 测试命令）
-- [ ] 3.4 提交 — Commit: `chore(harness): adapt verify script and docs to monorepo`
+- [x] 3.4 提交 — Commit: `chore(harness): adapt verify script and docs to monorepo`（实际提交 aa7dba0，5 个文件）
 
 ## 4. 验收
 
-- [ ] 4.1 最终验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` 全绿 + `git status` 干净 — Verify: 输出粘贴至回复，供 /review 与 /verify 使用
+- [x] 4.1 最终验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1` 全绿 + `git status` 干净 — Verify: 输出粘贴至回复，供 /review 与 /verify 使用（实测 `PASSED: mvn test (backend)` + `PASSED: npm test (frontend)` + `RESULT: PASS`，exit 0；工作树提交后干净）
