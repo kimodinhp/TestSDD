@@ -1,6 +1,8 @@
-# TestSDD
+# AIWorkSpace
 
-按 **Harness + OpenSpec + Superpowers** 理念初始化的 AI Coding 项目模板（Qoder IDE 优先）。
+按 **Harness + OpenSpec + Superpowers** 理念构建的 AI 工作空间（Qoder IDE 优先）；GitHub 仓库名仍为 `TestSDD`。
+
+工作空间由三个仓库组成：根仓库（Harness + OpenSpec 规范）通过 git submodule 管理 `frontend/`（[kimodinhp/frontend](https://github.com/kimodinhp/frontend)）与 `backend/`（[kimodinhp/backend](https://github.com/kimodinhp/backend)）。
 
 - **Harness**：让代理可被约束、可被验证、可留下可追溯记录（`.qoder/` + `scripts/` + `docs/reports/`）。
 - **OpenSpec**：规范驱动开发——任何变更先写提案与规格增量，再写代码（参考 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)）。
@@ -8,8 +10,9 @@
 
 ## 快速开始
 
-1. 用 Qoder IDE 打开本项目，进入 **Agent 模式**。
-2. 按场景选择入口：
+1. 克隆（含子模块）：`git clone --recurse-submodules https://github.com/kimodinhp/TestSDD.git`（已有克隆：`git submodule update --init --recursive`）。
+2. 用 Qoder IDE 打开本项目，进入 **Agent 模式**。
+3. 按场景选择入口：
 
 | 场景 | 命令 | 产出 |
 |---|---|---|
@@ -21,7 +24,7 @@
 | 归档 | `/archive add-dark-mode` | 规格同步进 `openspec/specs/`，变更移入 archive |
 | 排查 Bug | `/debug 登录偶发 401` | 四阶段根因分析 + 回归测试 |
 
-3. 每个任务完成后运行验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1`（自动探测根级与 `backend/`、`frontend/` 子项目工具链）
+4. 每个任务完成后运行验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1`（自动探测根级与 `backend/`、`frontend/` 子项目工具链）
 
 ## 运行骨架应用
 
@@ -49,14 +52,17 @@ npm --prefix frontend test -- --run         # 前端测试
 
 > 本机注意：若 `npm` 命令命中被执行策略拦截（npm.ps1），请改用 `npm.cmd`；npm 缓存已由根目录与 `frontend/.npmrc` 指向项目内 `.npm-cache` 目录（规避全局缓存目录不可写，见 change design R6）。
 
+> 子模块说明：`frontend/`、`backend/` 是独立仓库（submodule）。代码改动请在子仓库内提交并推送，再在主仓库提交 gitlink 指针；细节见 `AGENTS.md` §3.1。
+
 ## 目录结构
 
 ```
-TestSDD/
+AIWorkSpace/（GitHub 仓库名：TestSDD）
 ├── AGENTS.md                    # Harness 总纲（行为约束 / 门禁 / 路由）
-├── backend/                     # Spring Boot 2.7.18（Java 17 / Maven 3.6.1）
+├── .gitmodules                  # 子模块定义（frontend / backend → GitHub）
+├── backend/                     # [git submodule] Spring Boot 2.7.18（Java 17 / Maven 3.6.1）
 │   └── src/                     #   main（Application / HealthController）+ test
-├── frontend/                    # Vue 3 + Vite 6 + TypeScript 5（Vitest）
+├── frontend/                    # [git submodule] Vue 3 + Vite 6 + TypeScript 5（Vitest）
 │   └── src/                     #   main.ts / App.vue / api/health.ts
 ├── openspec/
 │   ├── config.yaml              # 项目上下文与产物规则

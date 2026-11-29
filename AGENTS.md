@@ -5,7 +5,13 @@
 
 ## 0. 项目定位
 
-TestSDD 是一个按 **Harness + OpenSpec + Superpowers** 三层理念初始化的 AI Coding 项目模板。
+AIWorkSpace（GitHub 仓库名仍为 `TestSDD`）是一个按 **Harness + OpenSpec + Superpowers** 三层理念构建的 AI 工作空间（meta 仓库），以 git submodule 管理两个独立子仓库：
+
+| 仓库 | 形态 | 技术栈 / 职责 |
+|---|---|---|
+| 根仓库（AIWorkSpace） | 主仓库 | Harness、OpenSpec 规范、脚本与报告 |
+| `frontend/` | submodule → `github.com/kimodinhp/frontend` | Vue 3 + Vite 6 + TypeScript 5（Vitest） |
+| `backend/` | submodule → `github.com/kimodinhp/backend` | Spring Boot 2.7.18（Java 17 / Maven 3.6.1） |
 
 - **Harness（外层控制）**：`.qoder/`（规则 / 技能 / 命令）+ `scripts/`（验证反馈）+ `docs/reports/`（持久化报告）。
 - **OpenSpec（规范层）**：`openspec/` 中的 specs（当前事实）与 changes（在途变更），先对齐规范再写代码。
@@ -44,11 +50,12 @@ changes/<id>/                  tasks.md 勾选      证据报告              ch
 ## 3. 目录地图
 
 ```
-TestSDD/
+AIWorkSpace/（GitHub 仓库名：TestSDD）
 ├── AGENTS.md                  # 本文件：总纲（Qoder 自动识别）
-├── backend/                   # Spring Boot 2.7.18（Java 17 / Maven 3.6.1，端口 8080）
+├── .gitmodules                # 子模块定义（frontend / backend → GitHub）
+├── backend/                   # [git submodule] Spring Boot 2.7.18（Java 17 / Maven 3.6.1，端口 8080）
 │   └── src/                   #   main（Application / HealthController）+ test（MockMvc）
-├── frontend/                  # Vue 3 + Vite 6 + TypeScript 5（Vitest + jsdom，端口 5173，/api 代理→8080）
+├── frontend/                  # [git submodule] Vue 3 + Vite 6 + TypeScript 5（Vitest + jsdom，端口 5173，/api 代理→8080）
 │   ├── src/                   #   main.ts / App.vue / api/health.ts
 │   └── vite.config.ts         #   代理与 vitest 配置
 ├── openspec/                  # 规范层（OpenSpec 2.0 兼容）
@@ -63,12 +70,22 @@ TestSDD/
 └── docs/reports/              # 会话 / 修复的持久化报告
 ```
 
+### 3.1 子模块工作流（frontend / backend）
+
+- **克隆**：`git clone --recurse-submodules https://github.com/kimodinhp/TestSDD.git`；已有克隆首次补齐子模块：`git submodule update --init --recursive`。
+- **提交规则**：代码改动现在子仓库内独立提交并推送（`git -C frontend ...` / `git -C backend ...`），再回主仓库提交 gitlink 指针（`git add frontend backend`）；主仓库与子仓库提交信息前缀保持一致。
+- **拉取同步**：`git pull` 后若 gitlink 有更新，执行 `git submodule update --recursive` 对齐子模块版本。
+- **状态检查**：`git submodule status` 确认指针；子仓库存在未提交/未跟踪内容时，主仓库 `git status` 会显示 `modified content / untracked content`，提交前必须先清理。
+- **验证不变**：`scripts/verify.ps1` 仍通过 `backend/pom.xml` 与 `frontend/package.json` 自动探测，子模块化不影响入口。
+- **更换托管地址**：`git submodule set-url <path> <url>` + `git submodule sync`，随后提交 `.gitmodules`。
+
 ## 4. 关键约定
 
 - **语言**：与用户交流用中文；OpenSpec 产物（proposal/design/tasks/spec）用中文；代码、标识符、提交信息用英文。
 - **技能自动触发**：执行任何任务前先检查 `.qoder/skills/` 是否有匹配技能；工作流是强制项，不是建议。
 - **计划粒度**：每个任务 2–5 分钟可完成，包含确切文件路径与验证方式。
 - **提交节奏**：每个任务完成即独立提交（`feat|fix|test|docs: ...`）；不提交未验证的代码。
+- **子仓库提交**：涉及 frontend / backend 的改动先在对应子仓库提交推送，再回主仓库更新 gitlink；两处提交信息保持同一前缀，避免"指针悬空"。
 - **上下文卫生**：实施前清理无关上下文；一个 change 一个会话主线，避免串扰。
 - **报告**：每个 change 收尾时在 `docs/reports/` 留一份简短报告（结果 / 证据 / 后续）。
 
