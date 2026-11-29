@@ -40,6 +40,7 @@ TestSDD/
 - R3：前端依赖版本漂移 → `package-lock.json` 提交锁定；升级走独立 change。
 - R4：端口冲突（8080/5173 被占用）→ 端口均可配置，README 记录修改入口。
 - **R5（环境陷阱，已实证）：本机全局 `settings.xml` 含 `jdk-21` profile 且 `activeByDefault=true`**，会向所有构建注入 `maven.compiler.target/source=21`，导致 javac 17 报"无效的目标发行版：21"（实测于任务 1.2 RED 阶段）。对策：`backend/pom.xml` 对 `maven-compiler-plugin` 显式配置 `<source>17</source><target>17</target>`（项目级自包含，**不修改全局 settings.xml**）。
+- **R6（环境陷阱，已实证）：本机 npm 全局缓存目录 `D:\nodeJs\node_cache` 当前用户无写权限**，`npm install` 报 OS error -4048（实测于任务 2.1）。对策：仓库根与 `frontend/` 各放 `.npmrc`，将 `cache` 指向项目内 `frontend/.npm-cache`（已加入 .gitignore，含本机绝对路径，属环境适配）；**不改全局目录 ACL**。若日后用户自行修复该目录权限，可删除这两份 .npmrc。
 
 ## Dependencies
 
