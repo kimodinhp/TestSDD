@@ -1,0 +1,44 @@
+# OpenSpec 项目配置（兼容 OpenSpec 2.0 spec-driven schema）
+# 字段说明:
+#   context     -> 注入到所有产物（proposal/design/tasks/specs）与 apply/archive 步骤
+#   rules       -> 按产物 id 注入额外规则
+#   operations  -> 指导 apply / archive 的执行方式
+# 保持简短：这些内容会进入代理上下文。
+
+schema: spec-driven
+
+context: |
+  TestSDD 是一个新初始化的 AI coding 项目（greenfield），尚无业务代码。
+  技术栈未定，涉及技术选型时先在 design.md 中给出 2-3 个候选方案与权衡。
+  规划产物（proposal/design/tasks/spec）一律使用中文撰写；代码、标识符、提交信息使用英文。
+  强制 TDD：每个实现类任务必须先写失败测试，再写最小实现。
+  小步提交：一个任务完成且验证通过后立即独立提交。
+
+rules:
+  proposal:
+    - 必须包含 Why / What Changes / Impact 三个小节
+    - 必须写明 Non-goals（本次不做什么），避免范围蔓延
+    - 必须列出受影响的 spec 域（如 specs/<domain>）
+  design:
+    - 至少给出一个被否决的备选方案及否决原因
+    - 标注主要技术风险与回滚策略
+    - 涉及新依赖时必须说明必要性
+  tasks:
+    - 每个任务 2-5 分钟粒度，含确切文件路径与验证命令
+    - 实现类任务以“先写失败测试（RED）”开头，禁止先写实现
+    - 每个任务完成即提交一次，任务列表用复选框跟踪
+  specs:
+    - 每个 Requirement 至少包含一个 Scenario（WHEN/THEN）
+    - Requirement 使用 SHALL 表述，Scenario 使用可验证的行为描述
+
+operations:
+  apply:
+    guidance:
+      - 严格按 tasks.md 顺序执行，完成一项勾选一项（[x]）
+      - 每完成一个任务运行相关测试并在回复中给出证据
+      - 发现计划与实现偏差时，先更新 change 产物（proposal/design/tasks/specs）再继续
+  archive:
+    guidance:
+      - 归档前确认 tasks.md 全部勾选、验证通过、spec 增量已同步到 openspec/specs/
+      - 归档目录命名为 YYYY-MM-DD-<change-id>
+      - 归档后在 docs/reports/ 写一份简短变更报告

@@ -1,0 +1,59 @@
+# TestSDD
+
+按 **Harness + OpenSpec + Superpowers** 理念初始化的 AI Coding 项目模板（Qoder IDE 优先）。
+
+- **Harness**：让代理可被约束、可被验证、可留下可追溯记录（`.qoder/` + `scripts/` + `docs/reports/`）。
+- **OpenSpec**：规范驱动开发——任何变更先写提案与规格增量，再写代码（参考 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)）。
+- **Superpowers**：可组合技能方法论——头脑风暴 → 计划 → 执行 → TDD → 调试 → 评审 → 收尾（参考 [obra/superpowers](https://github.com/obra/superpowers)）。
+
+## 快速开始
+
+1. 用 Qoder IDE 打开本项目，进入 **Agent 模式**。
+2. 按场景选择入口：
+
+| 场景 | 命令 | 产出 |
+|---|---|---|
+| 想法还不清晰 | `/explore 想做暗色模式` | 方案对比 + 推荐（不写代码） |
+| 明确的新需求 | `/propose add-dark-mode` | `openspec/changes/add-dark-mode/`（提案、设计、任务、规格增量） |
+| 实施已批准的变更 | `/apply add-dark-mode` | 按 tasks.md 逐项 TDD 实施 |
+| 代码评审 | `/review` | 问题按严重级别分类，Critical/High 阻断 |
+| 验收变更 | `/verify add-dark-mode` | 实现与计划一致性报告 |
+| 归档 | `/archive add-dark-mode` | 规格同步进 `openspec/specs/`，变更移入 archive |
+| 排查 Bug | `/debug 登录偶发 401` | 四阶段根因分析 + 回归测试 |
+
+3. 每个任务完成后运行验证：`powershell -ExecutionPolicy Bypass -File scripts/verify.ps1`
+
+## 目录结构
+
+```
+TestSDD/
+├── AGENTS.md                    # Harness 总纲（行为约束 / 门禁 / 路由）
+├── openspec/
+│   ├── config.yaml              # 项目上下文与产物规则
+│   ├── specs/                   # 已生效规范（事实来源）
+│   └── changes/                 # 在途变更 + archive/ 归档区
+├── .qoder/
+│   ├── rules/                   # 自动规则（always_on / model_decision）
+│   ├── skills/                  # 14 个技能（方法论 + 工作流）
+│   └── commands/                # 斜杠命令
+├── scripts/verify.ps1           # 一键验证（自动探测工具链）
+└── docs/reports/                # 持久化报告模板与产出
+```
+
+## 可选：安装 OpenSpec CLI
+
+模板不依赖 CLI（技能中已内置同等流程）。如需 CLI 校验/归档能力（需 Node >= 22.20）：
+
+```powershell
+npm install -g @fission-ai/openspec@latest
+openspec validate <change-id>
+```
+
+> 手工初始化的结构与 OpenSpec 2.0 兼容；若日后运行 `openspec init`，它会补装 `.agents/skills/` 等工具桥接文件，不会破坏现有目录。
+
+## 扩展方式
+
+- **新增技能**：在 `.qoder/skills/<name>/SKILL.md` 创建（frontmatter 含 `name`、`description`）。
+- **新增命令**：在 `.qoder/commands/<name>.md` 创建（frontmatter 含 `description`）。
+- **调整规范策略**：编辑 `openspec/config.yaml` 的 `context` / `rules` / `operations`。
+- **修改门禁**：编辑 `.qoder/rules/`，规则优先级高于 AGENTS.md。
